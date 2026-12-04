@@ -67,8 +67,8 @@ void ExternLoader::InitExtFunc(void *effectExtHandle)
     }
 
     // Optional
-    void* HandleExternalConfigFunc = dlsym(effectExtHandle, "HandleExternalConfig");
-    if (!HandleExternalConfigFunc) {
+    void* handleExternalConfigFunc = dlsym(effectExtHandle, "HandleExternalConfig");
+    if (!handleExternalConfigFunc) {
         EFFECT_LOGW("EFilterFactory: dlsym HandleExternalConfig failed! dlerror=%{public}s", dlerror());
     }
 
@@ -78,7 +78,7 @@ void ExternLoader::InitExtFunc(void *effectExtHandle)
         deinitFunc_ = reinterpret_cast<DeinitFunc>(deinitFunc);
         initModuleFunc_ = reinterpret_cast<InitModuleFunc>(initModuleFunc);
         deinitModuleFunc_ = reinterpret_cast<DeinitModuleFunc>(deinitModuleFunc);
-        handleExternalConfigFunc_ = reinterpret_cast<HandleExternalConfigFunc>(HandleExternalConfigFunc);
+        handleExternalConfigFunc_ = reinterpret_cast<HandleExternalConfigFunc>(handleExternalConfigFunc);
         isExtLoad_ = true;
     } else {
         // 如果有任何dlsym调用失败， 关闭动态链接库

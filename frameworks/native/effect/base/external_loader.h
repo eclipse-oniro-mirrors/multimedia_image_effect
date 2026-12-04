@@ -37,7 +37,7 @@ using InitModuleFunc = void (*)();
 // Type alias for module deinitialization function
 using DeinitModuleFunc = void (*)();
 
-using HandleExternalConfigFunc = bool (*)(ImageEffect *imageEffet, const std::string &key,
+using HandleExternalConfigFunc = bool (*)(ImageEffect *imageEffect, const std::string &key,
     const Any &value, Any &result);
 
 // Class responsible for loading and managing external shared libraries

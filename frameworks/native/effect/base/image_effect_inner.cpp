@@ -658,7 +658,7 @@ ErrorCode ImageEffect::SetDefaultQuality(int32_t quality)
     return ErrorCode::SUCCESS;
 }
 
-ErrorCode ImageEffect::HandleExternalConfig(const std::string& infoIn, std::string& infoOut)
+ErrorCode ImageEffect::HandleExternalConfig(const std::string &infoIn, std::string &infoOut)
 {
     infoOut = infoIn;
     const std::string keyHandleInfo = "handle_info";
