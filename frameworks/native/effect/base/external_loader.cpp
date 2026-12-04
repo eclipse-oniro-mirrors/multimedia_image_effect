@@ -38,7 +38,7 @@ ExternLoader::~ExternLoader()
     EFFECT_LOGD("ExternLoader::~ExternLoader");
 }
 
-void ExternLoader::InitExitFunc(void *effectExtHandle)
+void ExternLoader::InitExtFunc(void *effectExtHandle)
 {
     bool allSymbolsLoaded = true;  // 用于跟踪所有符号是否加载成功
 
@@ -67,9 +67,9 @@ void ExternLoader::InitExitFunc(void *effectExtHandle)
     }
 
     // Optional
-    void* handleExtenalConfigFunc = dlsym(effectExtHandle, "HandleExtenalConfig");
-    if (!handleExtenalConfigFunc) {
-        EFFECT_LOGW("EFilterFactory: dlsym HandleExtenalConfig failed! dlerror=%{public}s", dlerror());
+    void* HandleExternalConfigFunc = dlsym(effectExtHandle, "HandleExternalConfig");
+    if (!HandleExternalConfigFunc) {
+        EFFECT_LOGW("EFilterFactory: dlsym HandleExternalConfig failed! dlerror=%{public}s", dlerror());
     }
 
     // 如果dlsym调用成功， 将临时指针赋值给类成员
@@ -78,7 +78,7 @@ void ExternLoader::InitExitFunc(void *effectExtHandle)
         deinitFunc_ = reinterpret_cast<DeinitFunc>(deinitFunc);
         initModuleFunc_ = reinterpret_cast<InitModuleFunc>(initModuleFunc);
         deinitModuleFunc_ = reinterpret_cast<DeinitModuleFunc>(deinitModuleFunc);
-        handleExtenalConfigFunc_ = reinterpret_cast<HandleExtenalConfigFunc>(handleExtenalConfigFunc);
+        HandleExternalConfigFunc_ = reinterpret_cast<HandleExternalConfigFunc>(HandleExternalConfigFunc);
         isExtLoad_ = true;
     } else {
         // 如果有任何dlsym调用失败， 关闭动态链接库
@@ -128,7 +128,7 @@ void ExternLoader::LoadExtSo()
         return;
     }
     EFFECT_LOGI("EFilterFactory: dlopen libimage_effect_ext.so success!");
-    InitExitFunc(effectExtHandle);
+    InitExtFunc(effectExtHandle);
 }
 
 bool ExternLoader::IsExtLoad() const
@@ -156,9 +156,9 @@ DeinitModuleFunc ExternLoader::GetDeinitModuleFunc() const
     return deinitModuleFunc_;
 }
 
-HandleExtenalConfigFunc ExternLoader::GetHandleExtenalConfigFunc() const
+HandleExternalConfigFunc ExternLoader::GetHandleExternalConfigFunc() const
 {
-    return handleExtenalConfigFunc_;
+    return HandleExternalConfigFunc_;
 }
 
 void ExternLoader::InitExt()

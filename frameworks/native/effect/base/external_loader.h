@@ -37,7 +37,7 @@ using InitModuleFunc = void (*)();
 // Type alias for module deinitialization function
 using DeinitModuleFunc = void (*)();
 
-using HandleExtenalConfigFunc = bool (*)(ImageEffect *imageEffet, const std::string &key,
+using HandleExternalConfigFunc = bool (*)(ImageEffect *imageEffet, const std::string &key,
     const Any &value, Any &result);
 
 // Class responsible for loading and managing external shared libraries
@@ -54,7 +54,7 @@ public:
     // Loads the external shared library
     IMAGE_EFFECT_EXPORT void LoadExtSo();
 
-    IMAGE_EFFECT_EXPORT HandleExtenalConfigFunc GetHandleExtenalConfigFunc() const;
+    IMAGE_EFFECT_EXPORT HandleExternalConfigFunc GetHandleExternalConfigFunc() const;
 
     // Retrieves the initialization function
     InitFunc GetInitFunc() const;
@@ -76,6 +76,8 @@ private:
 
     static ExternLoader *loadInstance_;
 
+    void InitExtFunc(void *effectExtHandle);
+
     // Pointer to the initialization function
     InitFunc initFunc_ = nullptr;
     // Pointer to the deinitialization function
@@ -85,7 +87,7 @@ private:
     // Pointer to the module deinitialization function
     DeinitModuleFunc deinitModuleFunc_ = nullptr;
 
-    HandleExtenalConfigFunc handleExtenalConfigFunc_ = nullptr;
+    HandleExternalConfigFunc HandleExternalConfigFunc_ = nullptr;
 
     // Atomic flag indicating if the external library is loaded
     std::atomic<bool> isExtLoad_ = false;
