@@ -23,6 +23,7 @@
 #include "image_effect_marco_define.h"
 #include "effect_log.h"
 #include "any.h"
+#include "image_effect_inner.h"
 
 namespace OHOS {
 namespace Media {
