@@ -22,6 +22,7 @@
 
 #include "image_effect_marco_define.h"
 #include "effect_log.h"
+#include "any.h"
 
 namespace OHOS {
 namespace Media {
@@ -34,6 +35,9 @@ using DeinitFunc = void (*)();
 using InitModuleFunc = void (*)();
 // Type alias for module deinitialization function
 using DeinitModuleFunc = void (*)();
+
+using HandleExtenalConfigFunc = bool (*)(ImageEffect *imageEffet, const std::string &key,
+    const Any &value, Any &result);
 
 // Class responsible for loading and managing external shared libraries
 class ExternLoader {
@@ -48,6 +52,8 @@ public:
 
     // Loads the external shared library
     IMAGE_EFFECT_EXPORT void LoadExtSo();
+
+    IMAGE_EFFECT_EXPORT HandleExtenalConfigFunc GetHandleExtenalConfigFunc() const;
 
     // Retrieves the initialization function
     InitFunc GetInitFunc() const;
@@ -77,6 +83,8 @@ private:
     InitModuleFunc initModuleFunc_ = nullptr;
     // Pointer to the module deinitialization function
     DeinitModuleFunc deinitModuleFunc_ = nullptr;
+
+    HandleExtenalConfigFunc handleExtenalConfigFunc_ = nullptr;
 
     // Atomic flag indicating if the external library is loaded
     std::atomic<bool> isExtLoad_ = false;

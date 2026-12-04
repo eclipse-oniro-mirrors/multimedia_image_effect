@@ -225,6 +225,8 @@ public:
 
     IMAGE_EFFECT_EXPORT ErrorCode SetDefaultQuality(int32_t quality);
 
+    IMAGE_EFFECT_EXPORT ErrorCode HandleExtenalConfig(const std::string& infoIn, std::string &infoOut);
+
     IMAGE_EFFECT_EXPORT ErrorCode SetInputPath(const std::string &path);
 
     IMAGE_EFFECT_EXPORT ErrorCode SetOutputPath(const std::string &path);

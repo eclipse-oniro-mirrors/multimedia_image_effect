@@ -658,6 +658,28 @@ ErrorCode ImageEffect::SetDefaultQuality(int32_t quality)
     return ErrorCode::SUCCESS;
 }
 
+ErrorCode ImageEffect::HandleExtenalConfig(const std::string& infoIn, std::string &infoOut)
+{
+    infoOut = infoIn;
+    const std::string keyHandleInfo = "handle_info";
+    EFFECT_LOG("HandleExtenalConfig enter, infoSize=%{public}zu, %{private}s", infoIn.size(), infoIn.c_str());
+    ExternLoader::Instance()->InitExt();
+    auto handleExtenalConfigFunc = ExternLoader::Instance()->GetHandleExtenalConfigFunc();
+    CHECK_AND_RETURN_RET_LOG(handleExtenalConfigFunc != nullptr, ErrorCode::ERR_UNIMPLEMENTED,
+        "HandleExtenalConfig: HandleExtenalConfig not found, degrade to passthrough.");
+    Any result;
+    Any infoInValue = infoIn;
+    CHECK_AND_RETURN_RET_LOG(handleExtenalConfigFunc(nullptr, keyHandleInfo, infoInValue, result),
+        ErrorCode::ERR_UNKNOWN, "HandleExtenalConfig: HandleExtenalConfig handle fail, degrade to pass through.");
+    auto *infoOutPtr = AnyCast<std::string>(&result);
+    CHECK_AND_RETURN_RET_LOG(infoOutPtr != nullptr, ErrorCode::ERR_ANY_CAST_TYPE_NOT_MATCH,
+        "HandleExtenalConfig: AnyCast result to std::string fail.");
+    infoOut = *infoOutPtr;
+    EFFECT_LOG("HandleExtenalConfig success, infoInSize=%{public}zu, infoOutSize=%{public}zu, changed=%{public}d,"
+        "out %{private}s", infoIn.size(), infoOut.size(), static_cast<int32_t>(infoIn != infoOut),infoOut.c_str());
+    return ErrorCode::SUCCESS;
+}
+
 ErrorCode ImageEffect::SetInputPath(const std::string &path)
 {
     EFFECT_LOGD("ImageEffect::SetInputPath");
