@@ -676,7 +676,7 @@ ErrorCode ImageEffect::HandleExternalConfig(const std::string &infoIn, std::stri
         "HandleExternalConfig: AnyCast result to std::string fail.");
     infoOut = *infoOutPtr;
     EFFECT_LOGI("HandleExternalConfig success, infoInSize=%{public}zu, infoOutSize=%{public}zu, changed=%{public}d,"
-        "out %{private}s", infoIn.size(), infoOut.size(), static_cast<int32_t>(infoIn != infoOut),infoOut.c_str());
+        "out %{private}s", infoIn.size(), infoOut.size(), static_cast<int32_t>(infoIn != infoOut), infoOut.c_str());
     return ErrorCode::SUCCESS;
 }
 
