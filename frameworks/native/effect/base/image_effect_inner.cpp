@@ -658,18 +658,18 @@ ErrorCode ImageEffect::SetDefaultQuality(int32_t quality)
     return ErrorCode::SUCCESS;
 }
 
-ErrorCode ImageEffect::HandleExternalConfig(const std::string& infoIn, std::string &infoOut)
+ErrorCode ImageEffect::HandleExternalConfig(const std::string& infoIn, std::string& infoOut)
 {
     infoOut = infoIn;
     const std::string keyHandleInfo = "handle_info";
     EFFECT_LOGI("HandleExternalConfig enter, infoSize=%{public}zu, %{private}s", infoIn.size(), infoIn.c_str());
     ExternLoader::Instance()->InitExt();
-    auto HandleExternalConfigFunc = ExternLoader::Instance()->GetHandleExternalConfigFunc();
-    CHECK_AND_RETURN_RET_LOG(HandleExternalConfigFunc != nullptr, ErrorCode::ERR_UNIMPLEMENTED,
+    auto handleExternalConfigFunc = ExternLoader::Instance()->GetHandleExternalConfigFunc();
+    CHECK_AND_RETURN_RET_LOG(handleExternalConfigFunc != nullptr, ErrorCode::ERR_UNIMPLEMENTED,
         "HandleExternalConfig: HandleExternalConfig not found, degrade to passthrough.");
     Any result;
     Any infoInValue = infoIn;
-    CHECK_AND_RETURN_RET_LOG(HandleExternalConfigFunc(nullptr, keyHandleInfo, infoInValue, result),
+    CHECK_AND_RETURN_RET_LOG(handleExternalConfigFunc(nullptr, keyHandleInfo, infoInValue, result),
         ErrorCode::ERR_UNKNOWN, "HandleExternalConfig: HandleExternalConfig handle fail, degrade to pass through.");
     auto *infoOutPtr = AnyCast<std::string>(&result);
     CHECK_AND_RETURN_RET_LOG(infoOutPtr != nullptr, ErrorCode::ERR_ANY_CAST_TYPE_NOT_MATCH,

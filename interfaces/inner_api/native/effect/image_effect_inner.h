@@ -225,7 +225,7 @@ public:
 
     IMAGE_EFFECT_EXPORT ErrorCode SetDefaultQuality(int32_t quality);
 
-    IMAGE_EFFECT_EXPORT ErrorCode HandleExternalConfig(const std::string& infoIn, std::string &infoOut);
+    IMAGE_EFFECT_EXPORT ErrorCode HandleExternalConfig(const std::string& infoIn, std::string& infoOut);
 
     IMAGE_EFFECT_EXPORT ErrorCode SetInputPath(const std::string &path);
 

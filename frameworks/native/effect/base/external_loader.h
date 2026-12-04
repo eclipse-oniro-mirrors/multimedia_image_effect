@@ -87,7 +87,7 @@ private:
     // Pointer to the module deinitialization function
     DeinitModuleFunc deinitModuleFunc_ = nullptr;
 
-    HandleExternalConfigFunc HandleExternalConfigFunc_ = nullptr;
+    HandleExternalConfigFunc handleExternalConfigFunc_ = nullptr;
 
     // Atomic flag indicating if the external library is loaded
     std::atomic<bool> isExtLoad_ = false;
