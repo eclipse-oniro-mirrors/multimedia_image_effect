@@ -351,6 +351,9 @@ HWTEST_F(ImageEffectInnerUnittest, SetOutputTexture_002, TestSize.Level1)
 
 HWTEST_F(ImageEffectInnerUnittest, RenderTexture_001, TestSize.Level1)
 {
+#ifdef EMULATOR_ENABLED
+    GTEST_SKIP() << "RenderTexture_001: texure APIs not supported on emulator";
+#endif
     std::shared_ptr<ImageEffect> imageEffect_ = std::make_unique<ImageEffect>(IMAGE_EFFECT_NAME);
     std::shared_ptr<RenderEnvironment> env = std::make_shared<RenderEnvironment>();
     env->Init();
