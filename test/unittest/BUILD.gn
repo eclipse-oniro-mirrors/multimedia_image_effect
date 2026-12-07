@@ -194,6 +194,12 @@ ohos_unittest("image_effect_inner_unittest") {
   ]
 
   deps = [ "$image_effect_root_dir/frameworks/native:image_effect_static" ]
+  defines = []
+
+  if (is_emulator) {
+    defines += [ "EMULATOR_ENABLED" ]
+  }
+
   external_deps = common_external_deps + [
     "image_framework:picture",
     "graphic_surface:surface",
@@ -253,6 +259,12 @@ ohos_unittest("native_image_effect_unittest") {
   ]
 
   deps = [ "$image_effect_root_dir/frameworks/native:image_effect_static" ]
+  defines = []
+
+  if (is_emulator) {
+    defines += [ "EMULATOR_ENABLED" ]
+  }
+
   external_deps = common_external_deps + [
     "image_framework:picture",
     "graphic_surface:surface",

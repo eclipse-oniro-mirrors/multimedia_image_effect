@@ -1692,6 +1692,9 @@ HWTEST_F(NativeImageEffectUnittest, OHImageEffectPicture002, TestSize.Level1)
  */
 HWTEST_F(NativeImageEffectUnittest, OHImageEffectTexture001, TestSize.Level1)
 {
+#ifdef EMULATOR_ENABLED
+    GTEST_SKIP() << "OHImageEffectTexture001: texure APIs not supported on emulator";
+#endif
     std::shared_ptr<RenderEnvironment> renderEnv = std::make_shared<RenderEnvironment>();
     renderEnv->Init();
     renderEnv->BeginFrame();
@@ -1754,6 +1757,9 @@ HWTEST_F(NativeImageEffectUnittest, OHImageEffectTexture001, TestSize.Level1)
 
 HWTEST_F(NativeImageEffectUnittest, OHImageEffectTexture002, TestSize.Level1)
 {
+#ifdef EMULATOR_ENABLED
+    GTEST_SKIP() << "OHImageEffectTexture002: texure APIs not supported on emulator";
+#endif
     std::shared_ptr<RenderEnvironment> renderEnv = std::make_shared<RenderEnvironment>();
     renderEnv->Init();
     renderEnv->BeginFrame();
@@ -1808,6 +1814,9 @@ HWTEST_F(NativeImageEffectUnittest, OHImageEffectTexture002, TestSize.Level1)
 
 HWTEST_F(NativeImageEffectUnittest, OHEffectFilterRenderWithTexture001, TestSize.Level1)
 {
+#ifdef EMULATOR_ENABLED
+    GTEST_SKIP() << "OHEffectFilterRenderWithTexture001: texure APIs not supported on emulator";
+#endif
     std::shared_ptr<RenderEnvironment> renderEnv = std::make_shared<RenderEnvironment>();
     renderEnv->Init();
     renderEnv->BeginFrame();
