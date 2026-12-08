@@ -16,7 +16,9 @@
 #ifndef IE_PIPELINE_FACTORY_FILTER_FACTORY_H
 #define IE_PIPELINE_FACTORY_FILTER_FACTORY_H
 
+#include <mutex>
 #include <functional>
+#include <atomic>
 
 #include "filter.h"
 
@@ -70,7 +72,7 @@ private:
     FilterFactory() = default;
 
     static FilterFactory *instance_;
-
+    static std::mutex mutex_;
     std::unordered_map<std::string, InstanceGenerator> generators_;
 };
 

@@ -24,18 +24,28 @@ namespace OHOS {
 namespace Media {
 namespace Effect {
 EFilterFactory *EFilterFactory::instance_ = nullptr;
+std::mutex EFilterFactory::mutex_;
 
 EFilterFactory *EFilterFactory::Instance()
 {
+    EFilterFactory* tmp = instance_;
     if (instance_ == nullptr) {
-        instance_ = new (std::nothrow) EFilterFactory;
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (instance_ == nullptr) {
+            tmp = new EFilterFactory();
+            std::atomic_thread_fence(std::memory_order_seq_cst);
+            instance_ = tmp;
+        }
     }
     return instance_;
 }
 
 void EFilterFactory::DestroyInstance()
 {
+    std::lock_guard<std::mutex> lock(mutex_);
     CHECK_AND_RETURN_NOLOG(instance_);
+    instance_->functions_.clear();
+    instance_->delegates_.clear();
     delete instance_;
     instance_ = nullptr;
 }

@@ -20,15 +20,23 @@
 #include "port.h"
 
 #include <dlfcn.h>
+#include <mutex>
 
 namespace OHOS {
 namespace Media {
 namespace Effect {
 ExternLoader *ExternLoader::loadInstance_ = nullptr;
+std::mutex ExternLoader::mutex_;
 ExternLoader *ExternLoader::Instance()
 {
+    ExternLoader* tmp = loadInstance_;
     if (loadInstance_ == nullptr) {
-        loadInstance_ = new (std::nothrow) ExternLoader;
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (loadInstance_ == nullptr) {
+            tmp = new ExternLoader();
+            std::atomic_thread_fence(std::memory_order_seq_cst);
+            loadInstance_ = tmp;
+        }
     }
     return loadInstance_;
 }
@@ -54,7 +62,7 @@ void ExternLoader::InitExtFunc(void *effectExtHandle)
         allSymbolsLoaded = false;
     }
 
-    void* initModuleFunc = dlsym(effectExtHandle, "InitMoudle");
+    void* initModuleFunc = dlsym(effectExtHandle, "InitModule");
     if (!initModuleFunc) {
         EFFECT_LOGE("EFilterFactory: dlsym InitMoudle failed! dlerror=%{public}s", dlerror());
         allSymbolsLoaded = false;
@@ -92,6 +100,7 @@ void ExternLoader::InitExtFunc(void *effectExtHandle)
 
 void ExternLoader::DestroyInstance()
 {
+    std::lock_guard<std::mutex> lock(mutex_);
     EFFECT_LOGD("ExternLoader::DestroyInstance start");
     if (loadInstance_) {
         loadInstance_->Close();

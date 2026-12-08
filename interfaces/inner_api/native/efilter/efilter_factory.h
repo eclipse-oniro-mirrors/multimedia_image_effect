@@ -16,6 +16,8 @@
 #ifndef IMAGE_EFFECT_EFILTER_FACTORY_H
 #define IMAGE_EFFECT_EFILTER_FACTORY_H
 
+#include <atomic>
+#include <mutex>
 #include <functional>
 #include <memory>
 
@@ -87,7 +89,7 @@ private:
     EFilterFactory() = default;
 
     static EFilterFactory *instance_;
-
+    static std::mutex mutex_;
     mutable std::recursive_mutex functionsMutex_;
     std::map<std::string, EFilterFunction> functions_;
 
