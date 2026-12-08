@@ -38,23 +38,8 @@ ExternLoader::~ExternLoader()
     EFFECT_LOGD("ExternLoader::~ExternLoader");
 }
 
-void ExternLoader::LoadExtSo()
+void ExternLoader::InitExtFunc(void *effectExtHandle)
 {
-    EFFECT_TRACE_NAME("ExternLoader::LoadExtSo");
-    std::unique_lock<std::mutex> lock(loadExtSo_);
-    EFFECT_LOGI("EFilterFactory:LoadExtSo enter!");
-    if (isExtLoad_) {
-        return;
-    }
-
-    void *effectExtHandle = dlopen("libimage_effect_ext.so", RTLD_NOW);
-    if (effectExtHandle == nullptr) {
-        EFFECT_LOGE("EFilterFactory: dlopen libimage_effect_ext.so failed! dlerror=%{public}s", dlerror());
-        isExtLoad_ = false;
-        return;
-    }
-    EFFECT_LOGI("EFilterFactory: dlopen libimage_effect_ext.so success!");
-
     bool allSymbolsLoaded = true;  // 用于跟踪所有符号是否加载成功
 
     void* initFunc = dlsym(effectExtHandle, "Init");
@@ -81,12 +66,19 @@ void ExternLoader::LoadExtSo()
         allSymbolsLoaded = false;
     }
 
+    // Optional
+    void* handleExternalConfigFunc = dlsym(effectExtHandle, "HandleExternalConfig");
+    if (!handleExternalConfigFunc) {
+        EFFECT_LOGW("EFilterFactory: dlsym HandleExternalConfig failed! dlerror=%{public}s", dlerror());
+    }
+
     // 如果dlsym调用成功， 将临时指针赋值给类成员
     if (allSymbolsLoaded) {
         initFunc_ = reinterpret_cast<InitModuleFunc>(initFunc);
         deinitFunc_ = reinterpret_cast<DeinitFunc>(deinitFunc);
         initModuleFunc_ = reinterpret_cast<InitModuleFunc>(initModuleFunc);
         deinitModuleFunc_ = reinterpret_cast<DeinitModuleFunc>(deinitModuleFunc);
+        handleExternalConfigFunc_ = reinterpret_cast<HandleExternalConfigFunc>(handleExternalConfigFunc);
         isExtLoad_ = true;
     } else {
         // 如果有任何dlsym调用失败， 关闭动态链接库
@@ -120,6 +112,25 @@ void ExternLoader::Close()
     handle_ = nullptr;
 }
 
+void ExternLoader::LoadExtSo()
+{
+    EFFECT_TRACE_NAME("ExternLoader::LoadExtSo");
+    std::unique_lock<std::mutex> lock(loadExtSo_);
+    EFFECT_LOGI("EFilterFactory:LoadExtSo enter!");
+    if (isExtLoad_) {
+        return;
+    }
+
+    void *effectExtHandle = dlopen("libimage_effect_ext.so", RTLD_NOW);
+    if (effectExtHandle == nullptr) {
+        EFFECT_LOGE("EFilterFactory: dlopen libimage_effect_ext.so failed! dlerror=%{public}s", dlerror());
+        isExtLoad_ = false;
+        return;
+    }
+    EFFECT_LOGI("EFilterFactory: dlopen libimage_effect_ext.so success!");
+    InitExtFunc(effectExtHandle);
+}
+
 bool ExternLoader::IsExtLoad() const
 {
     return isExtLoad_;
@@ -143,6 +154,11 @@ InitModuleFunc ExternLoader::GetInitModuleFunc() const
 DeinitModuleFunc ExternLoader::GetDeinitModuleFunc() const
 {
     return deinitModuleFunc_;
+}
+
+HandleExternalConfigFunc ExternLoader::GetHandleExternalConfigFunc() const
+{
+    return handleExternalConfigFunc_;
 }
 
 void ExternLoader::InitExt()
