@@ -75,7 +75,7 @@ private:
     ExternLoader() = default;
 
     static ExternLoader *loadInstance_;
-
+    static std::mutex mutex_;
     void InitExtFunc(void *effectExtHandle);
 
     // Pointer to the initialization function
@@ -99,7 +99,7 @@ private:
     // Mutex for synchronizing initialization of the external shared library
     std::mutex initExtSo_;
 
-    void* handle_;
+    void* handle_ = nullptr;
 };
 } // namespace Effect
 } // namespace Media

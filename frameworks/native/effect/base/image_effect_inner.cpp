@@ -581,6 +581,8 @@ void ImageEffect::Stop()
         lock.unlock();
 
         m_renderThread->WaitTaskFinished();
+        
+        lock.lock();
     }
     impl_->effectContext_->memoryManager_->ClearMemory();
 
