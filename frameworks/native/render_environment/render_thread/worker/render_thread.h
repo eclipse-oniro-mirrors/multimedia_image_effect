@@ -16,6 +16,7 @@
 #ifndef IM_RENDER_THREAD_H
 #define IM_RENDER_THREAD_H
 
+#include <atomic>
 #include <thread>
 #include <type_traits>
 #include <shared_mutex>
@@ -48,8 +49,8 @@ protected:
     virtual void Run() override;
 
     QUEUE *m_localMsgQueue = nullptr;
-    volatile bool m_isWorking = false;
-    volatile bool m_isStopped = true;
+    std::atomic<bool> m_isWorking{false};
+    std::atomic<bool> m_isStopped{true};
 
     std::mutex cvMutex;
     std::shared_mutex taskMutex_;
