@@ -16,6 +16,8 @@
 #ifndef RENDER_RESOURCE_CACHE_H
 #define RENDER_RESOURCE_CACHE_H
 
+#include <mutex>
+
 #include "base/render_base.h"
 #include "base/cache/render_fifo_cache.h"
 #include "graphic/render_general_program.h"
@@ -46,6 +48,7 @@ public:
     }
     ~ResourceCache()
     {
+        std::lock_guard<std::recursive_mutex> lock(disuseTexCacheMutex_);
         isRelease = true;
         texReleaseFlag = true;
         DeleteAllShader();
@@ -111,15 +114,18 @@ public:
     RenderTexturePtr RequestTexture(GLsizei w, GLsizei h, GLenum interFmt)
     {
         UINT64 tag = GetTexTag(w, h, interFmt);
-        RenderTexture *rawTex;
-        RenderTexturePtr tex;
-        bool isGot = disuseTexCache_.Take(tag, tex);
-        if (isGot) {
-            rawTex = tex.get();
-            tex.reset();
-        } else {
-            rawTex = new RenderTexture(w, h, interFmt);
-            rawTex->Init();
+        RenderTexture *rawTex = nullptr;
+        {
+            std::lock_guard<std::recursive_mutex> lock(disuseTexCacheMutex_);
+            RenderTexturePtr tex;
+            bool isGot = disuseTexCache_.Take(tag, tex);
+            if (isGot) {
+                rawTex = tex.get();
+                tex.reset();
+            } else {
+                rawTex = new RenderTexture(w, h, interFmt);
+                rawTex->Init();
+            }
         }
         return RenderTexturePtr(rawTex, [this](auto *p) {
             if (p) {
@@ -130,6 +136,7 @@ public:
 
     void ResizeTexCache()
     {
+        std::lock_guard<std::recursive_mutex> lock(disuseTexCacheMutex_);
         if (disuseTexCache_.Size() > TEXTURE_CACHE_STABLE_CAPACITY) {
             texReleaseFlag = true;
             disuseTexCache_.ReSize(disuseTexCache_.Size() / RESIZE_RATE, false);
@@ -194,17 +201,20 @@ private:
         
         UINT64 tag = GetTexTag(tex->Width(), tex->Height(), tex->Format());
         auto func = [this](RenderTexture *p) {
+            std::lock_guard<std::recursive_mutex> lock(disuseTexCacheMutex_);
             if (texReleaseFlag && p) {
                 p->Release();
                 delete p;
             }
         };
+        std::lock_guard<std::recursive_mutex> lock(disuseTexCacheMutex_);
         texReleaseFlag = true;
         disuseTexCache_.Put(tag, RenderTexturePtr(tex, func));
         texReleaseFlag = false;
     }
 
     bool texReleaseFlag{ false };
+    std::recursive_mutex disuseTexCacheMutex_;
     std::unordered_map<std::string, RenderGeneralProgram *> shadersMap_;
     std::unordered_map<std::string, RenderMesh *> meshesMap_;
     RenderFifoCache<UINT64, RenderTexturePtr, TextureSizeMeasurer> disuseTexCache_{TEXTURE_CACHE_MAX_CAPACITY};
