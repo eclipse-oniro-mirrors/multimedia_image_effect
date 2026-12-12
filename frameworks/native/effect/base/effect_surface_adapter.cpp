@@ -28,7 +28,7 @@ const int32_t DESTRUCTOR_EFFECT_SURFACE_CONSTANT = 2;
 
 EffectSurfaceAdapter::EffectSurfaceAdapter()
 {
-    effectSurfaceFlag_ = STRUCT_EFFECT_SURFACE_CONSTANT;
+    effectSurfaceFlag_.store(STRUCT_EFFECT_SURFACE_CONSTANT, std::memory_order_release);
 }
 
 EffectSurfaceAdapter::~EffectSurfaceAdapter()
@@ -95,7 +95,7 @@ sptr<IConsumerSurface> EffectSurfaceAdapter::GetConsumerSurface()
 
 bool EffectSurfaceAdapter::CheckEffectSurface() const
 {
-    return effectSurfaceFlag_ == STRUCT_EFFECT_SURFACE_CONSTANT;
+    return effectSurfaceFlag_.load(std::memory_order_acquire) == STRUCT_EFFECT_SURFACE_CONSTANT;
 }
 
 GSError EffectSurfaceAdapter::AcquireConsumerSurfaceBuffer(sptr<SurfaceBuffer>& buffer, sptr<SyncFence>& syncFence,
@@ -187,7 +187,7 @@ void EffectSurfaceAdapter::Destroy()
         GSError result = receiverConsumerSurface_->UnregisterConsumerListener();
         EFFECT_LOGI("EffectSurfaceAdapter::Destroy UnregisterConsumerListener. result=%{public}d",
             result);
-        effectSurfaceFlag_ = DESTRUCTOR_EFFECT_SURFACE_CONSTANT;
+        effectSurfaceFlag_.store(DESTRUCTOR_EFFECT_SURFACE_CONSTANT, std::memory_order_release);
         receiverConsumerSurface_ = nullptr;
     }
 }

@@ -16,6 +16,7 @@
 #ifndef IMAGE_EFFECT_SURFACE_ADAPTER_H
 #define IMAGE_EFFECT_SURFACE_ADAPTER_H
 
+#include <atomic>
 #include <cstdint>
 #include <functional>
 #include <iconsumer_surface.h>
@@ -159,7 +160,7 @@ private:
     OHOS::sptr<Surface> fromProducerSurface_ = nullptr; // Producer surface pointer
     ConsumerBufferAvailable consumerBufferAvailable_; // Consumer buffer available callback
     uint64_t outputSurfaceDefaultUsage_ = 0; // Default usage for output surface
-    volatile int32_t effectSurfaceFlag_ = 0; // Flag for effect surface validity
+    std::atomic<int32_t> effectSurfaceFlag_{0}; // Flag for effect surface validity
 };
 }
 }
